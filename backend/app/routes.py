@@ -19,7 +19,15 @@ def login():
     user = User.query.filter_by(email=email).first()
     if user and user.check_password(password):
         access_token = create_access_token(identity=user.id)
-        return jsonify(access_token=access_token), 200
+        return jsonify({
+            "access_token": access_token,
+            "user": {
+                "id": user.id,
+                "email": user.email,
+                "role": user.role.name,
+                "school_id": user.school_id
+            }
+        }), 200
 
     return jsonify({"msg": "Bad email or password"}), 401
 
@@ -27,12 +35,18 @@ def login():
 def register_school():
     data = request.get_json()
 
-    # Extract school info
+    # School Info
     school_name = data.get('school_name')
-    # Extract admin info
+    sigle = data.get('sigle')
+    school_type = data.get('school_type')
+    province = data.get('province')
+    city = data.get('city')
+
+    # Admin Info
     admin_name = data.get('admin_name')
     admin_email = data.get('admin_email')
     admin_password = data.get('admin_password')
+    admin_phone = data.get('admin_phone')
 
     if not all([school_name, admin_name, admin_email, admin_password]):
         return jsonify({"msg": "Missing required fields"}), 400
@@ -41,24 +55,43 @@ def register_school():
         return jsonify({"msg": "Email already registered"}), 400
 
     # Create School
+    slug = slugify(school_name)
+    # Check if slug exists, if so append something
+    original_slug = slug
+    counter = 1
+    while School.query.filter_by(slug=slug).first():
+        slug = f"{original_slug}-{counter}"
+        counter += 1
+
     school = School(
         name=school_name,
-        slug=slugify(school_name)
+        sigle=sigle,
+        slug=slug,
+        school_type=school_type,
+        province=province,
+        city=city
     )
     db.session.add(school)
-    db.session.flush() # Get school ID
+    db.session.flush()
 
-    # Ensure Admin role exists
+    # Roles
     admin_role = Role.query.filter_by(name='SCHOOL_ADMIN').first()
     if not admin_role:
         admin_role = Role(name='SCHOOL_ADMIN')
         db.session.add(admin_role)
-        db.session.commit()
+
+    # Pre-create other common roles if they don't exist
+    for rname in ['TEACHER', 'STUDENT', 'PARENT', 'COMPTABLE', 'CAISSIER']:
+        if not Role.query.filter_by(name=rname).first():
+            db.session.add(Role(name=rname))
+
+    db.session.flush()
 
     # Create Admin User
     admin_user = User(
         full_name=admin_name,
         email=admin_email,
+        phone=admin_phone,
         school_id=school.id,
         role=admin_role
     )
@@ -69,6 +102,11 @@ def register_school():
 
     return jsonify({
         "msg": "School registered successfully",
-        "school": {"id": school.id, "name": school.name},
+        "school": {
+            "id": school.id,
+            "name": school.name,
+            "slug": school.slug,
+            "subdomain": f"{school.slug}.esperkelasi.com"
+        },
         "admin": {"email": admin_user.email}
     }), 201

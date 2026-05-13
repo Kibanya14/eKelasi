@@ -5,8 +5,14 @@
 ▲ Next.js 16.2.6 (Turbopack)
 - Local:         http://localhost:3000
 - Network:       http://192.168.0.2:3000
-✓ Ready in 526ms
+✓ Ready in 556ms
 
 ○ Compiling / ...
- GET / 200 in 7.1s (next.js: 6.4s, application-code: 712ms)
- GET /dashboard 200 in 696ms (next.js: 509ms, application-code: 187ms)
+ GET / 200 in 6.8s (next.js: 6.4s, application-code: 479ms)
+ GET /register 200 in 864ms (next.js: 825ms, application-code: 39ms)
+ GET / 200 in 98ms (next.js: 6ms, application-code: 92ms)
+ GET /register 200 in 42ms (next.js: 5ms, application-code: 37ms)
+ GET / 200 in 103ms (next.js: 4ms, application-code: 99ms)
+ GET /register 200 in 192ms (next.js: 4ms, application-code: 188ms)
+ GET /dashboard 200 in 672ms (next.js: 511ms, application-code: 160ms)
+ GET /dashboard/finance 200 in 859ms (next.js: 806ms, application-code: 52ms)
